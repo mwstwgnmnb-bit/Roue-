@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Spin &amp; Sin — Édition Velours &amp; Piment</title>
+    <meta name="theme-color" content="#14090e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Spin &amp; Sin">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            background-color: #14090e;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(214, 51, 92, 0.24) 0%, transparent 58%),
+                radial-gradient(circle at 85% 95%, rgba(133, 27, 58, 0.22) 0%, transparent 52%);
+            color: #faf2f4;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            background-attachment: fixed;
+            min-height: 100dvh;
+        }
+
+        .glass-panel {
+            background: rgba(34, 13, 23, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 168, 152, 0.18);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f5d4ca 0%, #e2a898 50%, #c98876 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #e2a898 0%, #c98876 100%);
+            color: #14090e;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(226, 168, 152, 0.3);
+            transition: transform 0.18s ease, filter 0.18s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        .btn-velvet {
+            background: rgba(20, 9, 14, 0.85);
+            border: 1px solid rgba(226, 168, 152, 0.28);
+            transition: all 0.18s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-velvet:hover {
+            border-color: rgba(226, 168, 152, 0.6);
+            background: rgba(50, 19, 34, 0.9);
+        }
+
+        .btn-velvet:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-reveal {
+            animation: cardReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+        .animate-pulse-hint {
+            animation: pulseHint 2.6s infinite ease-in-out;
+        }
+
+        @media (max-width: 430px) {
+            body.in-game .label-long, body.in-game .brand-sub { display: none; }
+            body.in-game .brand-title { font-size: 1.3rem; }
+        }
+
+        /* Garantit qu'un panneau caché ne bloque jamais aucun clic/touch */
+        .hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-crimson-600 selection:text-white">
+
+    <!-- EN-TÊTE -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
+        <button type="button" id="btn-logo-home" class="flex items-center gap-2.5 text-left p-1 -ml-1 rounded-xl focus:outline-none">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-crimson-500 to-velvet-950 border border-rosegold-400/50 flex items-center justify-center shadow-glow">
+                <svg class="w-4 h-4 text-rosegold-300" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-serif text-2xl font-bold tracking-wide gold-gradient-text leading-none whitespace-nowrap brand-title">Spin &amp; Sin</h1>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-rosegold-400/75 mt-0.5 whitespace-nowrap brand-sub">Velours &amp; Piment</p>
+            </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Bouton Réglages (visible en jeu) -->
+            <button type="button" id="btn-nav-settings" class="hidden px-3 py-2 rounded-full glass-panel text-xs font-medium text-rosegold-300 hover:text-white transition">
+                Réglages
+            </button>
+
+            <!-- Bouton Son -->
+            <button type="button" id="btn-sound-toggle" class="p-2.5 rounded-full glass-panel text-rosegold-300 hover:text-white transition" title="Son On/Off">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="icon-sound-off" class="w-5 h-5 hidden text-rosegold-400/50" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+
+            <!-- Bouton Idées & Jouets -->
+            <button type="button" id="btn-open-modal" class="px-3.5 py-2 rounded-full glass-panel text-xs font-semibold text-rosegold-300 hover:text-white flex items-center gap-1.5 transition border-rosegold-400/35">
+                <span class="text-crimson-500 text-sm">+</span>
+                <span class="whitespace-nowrap">Idées<span class="label-long"> &amp; Jouets</span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="w-full max-w-xl mx-auto px-4 py-3 flex-grow flex flex-col justify-center">
+
+        <!-- ========================================================= -->
+        <!-- ÉCRAN 1 : CONFIGURATION (SETUP)                           -->
+        <!-- ========================================================= -->
+        <section id="screen-setup" class="space-y-5 animate-card-reveal">
+            <div class="text-center space-y-1">
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white">Préparez votre soirée</h2>
+                <p class="text-xs sm:text-sm text-rosegold-300/75 max-w-md mx-auto">
+                    Configurez vos profils, l'intensité et les accessoires que vous avez sous la main.
+                </p>
+            </div>
+
+            <!-- Bloc Joueurs -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Joueur 1 -->
+                    <div class="bg-velvet-950/75 rounded-2xl p-3.5 border border-rosegold-400/15 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-rosegold-400">Joueur 1</span>
+                            <span class="w-2 h-2 rounded-full bg-crimson-500"></span>
+                        </div>
+                        <input type="text" id="input-p1-name" placeholder="Prénom (ex: Léa)" maxlength="18"
+                            class="w-full bg-velvet-800/90 border border-rosegold-400/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-rosegold-400/40 focus:outline-none focus:border-rosegold-400 transition">
+                        <div class="grid grid-cols-3 gap-1.5" id="p1-profile-group">
+                            <button type="button" data-player="0" data-profile="F" class="profile-btn py-2 rounded-xl text-xs font-semibold border border-rosegold-400 bg-crimson-800/80 text-white transition">Femme</button>
+                            <button type="button" data-player="0" data-profile="H" class="profile-btn py-2 rounded-xl text-xs font-medium border border-rosegold-400/20 bg-velvet-900/60 text-rosegold-300/70 transition">Homme</button>
+                            <button type="button" data-player="0" data-profile="N" class="profile-btn py-2 rounded-xl text-xs font-medium border border-rosegold-400/20 bg-velvet-900/60 text-rosegold-300/70 transition">Neutre</button>
+                        </div>
+                    </div>
+
+                    <!-- Joueur 2 -->
+                    <div class="bg-velvet-950/75 rounded-2xl p-3.5 border border-rosegold-400/15 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-rosegold-400">Joueur 2</span>
+                            <span class="w-2 h-2 rounded-full bg-rosegold-400"></span>
+                        </div>
+                        <input type="text" id="input-p2-name" placeholder="Prénom (ex: Lucas)" maxlength="18"
+                            class="w-full bg-velvet-800/90 border border-rosegold-400/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-rosegold-400/40 focus:outline-none focus:border-rosegold-400 transition">
+                        <div class="grid grid-cols-3 gap-1.5" id="p2-profile-group">
+                            <button type="button" data-player="1" data-profile="F" class="profile-btn py-2 rounded-xl text-xs font-medium border border-rosegold-400/20 bg-velvet-900/60 text-rosegold-300/70 transition">Femme</button>
+                            <button type="button" data-player="1" data-profile="H" class="profile-btn py-2 rounded-xl text-xs font-semibold border border-rosegold-400 bg-crimson-800/80 text-white transition">Homme</button>
+                            <button type="button" data-player="1" data-profile="N" class="profile-btn py-2 rounded-xl text-xs font-medium border border-rosegold-400/20 bg-velvet-900/60 text-rosegold-300/70 transition">Neutre</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloc Intensité & Coffret Jouets -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-rosegold-400 mb-2.5">Atmosphère &amp; Intensité</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="intensity-cards-group">
+                        <button type="button" data-mode="progressive" class="mode-btn sm:col-span-2 text-left p-3 rounded-2xl border border-rosegold-400 bg-gradient-to-br from-crimson-800/75 to-velvet-900 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-sm text-white">🌡️ Montée en température</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-rosegold-400/20 text-rosegold-300 font-semibold">Auto +1 / 3 tours</span>
+                            </div>
+                            <p class="text-xs text-rosegold-300/80 mt-1">Démarre en douceur et grimpe automatiquement jusqu'aux jouets et au Sans Tabou.</p>
+                        </button>
+
+                        <button type="button" data-mode="soft" class="mode-btn text-left p-3 rounded-2xl border border-rosegold-400/20 bg-velvet-950/60 hover:border-rosegold-400/50 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-xs sm:text-sm text-rosegold-300">🌸 Doux &amp; Sensuel</span>
+                                <span class="text-[10px] text-rosegold-400/60">Niv. 1</span>
+                            </div>
+                            <p class="text-[11px] text-rosegold-300/65 mt-0.5">Baisers, massages, frissons et tendresse.</p>
+                        </button>
+
+                        <button type="button" data-mode="spicy" class="mode-btn text-left p-3 rounded-2xl border border-rosegold-400/20 bg-velvet-950/60 hover:border-rosegold-400/50 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-xs sm:text-sm text-rosegold-300">🔥 Coquin &amp; Pimenté</span>
+                                <span class="text-[10px] text-rosegold-400/60">Niv. 2</span>
+                            </div>
+                            <p class="text-[11px] text-rosegold-300/65 mt-0.5">Mordillements, exploration et taquineries.</p>
+                        </button>
+
+                        <button type="button" data-mode="hot" class="mode-btn text-left p-3 rounded-2xl border border-rosegold-400/20 bg-velvet-950/60 hover:border-rosegold-400/50 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-xs sm:text-sm text-rosegold-300">📳 Torride &amp; Jouets</span>
+                                <span class="text-[10px] text-rosegold-400/60">Niv. 3</span>
+                            </div>
+                            <p class="text-[11px] text-rosegold-300/65 mt-0.5">Vibrations, bandeau, liens et stimulation ciblée.</p>
+                        </button>
+
+                        <button type="button" data-mode="extreme" class="mode-btn text-left p-3 rounded-2xl border border-rosegold-400/20 bg-velvet-950/60 hover:border-rosegold-400/50 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-xs sm:text-sm text-rosegold-300">🔞 Grand Jeu / Sans Tabou</span>
+                                <span class="text-[10px] text-rosegold-400/60">Niv. 4</span>
+                            </div>
+                            <p class="text-[11px] text-rosegold-300/65 mt-0.5">Stimulations combinées, edging et défis sans retenue.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Coffret & Accessoires disponibles -->
+                <div class="pt-3.5 border-t border-rosegold-400/15 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-rosegold-400">Coffret &amp; Accessoires disponibles</h4>
+                            <p class="text-[11px] text-rosegold-300/65">Sélectionnez ce que vous avez sous la main (<span id="setup-toys-counter">8</span> actifs)</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-setup-check-all" class="px-2.5 py-1.5 rounded-lg btn-velvet text-[11px] font-medium text-rosegold-300 hover:text-white">
+                                Tout cocher
+                            </button>
+                            <button type="button" id="btn-setup-uncheck-all" class="px-2.5 py-1.5 rounded-lg btn-velvet text-[11px] font-medium text-rosegold-300 hover:text-white">
+                                Tout décocher
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grille des jouets -->
+                    <div id="setup-toys-container" class="flex flex-wrap gap-2"></div>
+
+                    <!-- Bouton Enregistrer la sélection -->
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-rosegold-400/70 italic">Synchro automatique + sauvegarde manuelle</span>
+                        <button type="button" id="btn-setup-save-toys" class="px-3.5 py-2 rounded-xl bg-crimson-800/85 hover:bg-crimson-700 border border-rosegold-400/45 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-rosegold-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Enregistrer la sélection</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton Lancer la partie -->
+            <button type="button" id="btn-start-game" class="w-full py-4 rounded-2xl btn-gold text-base tracking-wide uppercase font-bold shadow-glow flex items-center justify-center gap-2">
+                <span>Lancer la partie</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+            </button>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ÉCRAN 2 : PLATEAU DE JEU & ROUE                           -->
+        <!-- ========================================================= -->
+        <section id="screen-game" class="hidden space-y-4">
+
+            <!-- Barre d'état supérieure -->
+            <div class="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs px-3 py-1.5 rounded-full bg-velvet-950 border border-rosegold-400/25 text-rosegold-300 font-semibold">
+                        Tour <span id="game-turn-number">1</span>
+                    </span>
+                    <button type="button" id="btn-cycle-intensity" class="text-xs px-3 py-1.5 rounded-full bg-crimson-800/85 border border-rosegold-400/40 text-white font-medium flex items-center gap-1.5 hover:bg-crimson-700 transition" title="Changer d'intensité">
+                        <span id="game-intensity-label">🌸 Doux &amp; Sensuel</span>
+                        <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-reshuffle-deck" class="text-[11px] px-2.5 py-1.5 rounded-full btn-velvet text-rosegold-300 hover:text-white font-medium flex items-center gap-1" title="Remélanger le paquet de cartes">
+                        <span>🃏</span>
+                        <span id="deck-remaining-badge">0 neuves</span>
+                    </button>
+                    <button type="button" id="btn-skip-turn" class="text-xs px-3 py-1.5 rounded-full btn-velvet text-rosegold-300 hover:text-white font-medium">
+                        Passer ↻
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bannière du tour actif -->
+            <div class="text-center">
+                <div class="inline-block px-5 py-2.5 rounded-2xl bg-velvet-800/90 border border-rosegold-400/35 shadow-glow">
+                    <p class="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+                        À <span id="banner-actor-name" class="gold-gradient-text">Joueur 1</span> de faire plaisir à <span id="banner-receiver-name" class="text-white underline decoration-rosegold-400/50 underline-offset-4">Joueur 2</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scène de la roue -->
+            <div id="wheel-stage" class="relative flex flex-col items-center justify-center py-2">
+                <div class="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-crimson-500/20 blur-2xl pointer-events-none"></div>
+
+                <div class="relative w-[305px] h-[305px] sm:w-[350px] sm:h-[350px] flex items-center justify-center select-none">
+                    <!-- Pointeur fixe en haut -->
+                    <div id="wheel-pointer" class="absolute -top-3.5 z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] transition-transform duration-75 origin-top pointer-events-none">
+                        <svg width="36" height="42" viewBox="0 0 36 42" fill="none">
+                            <path d="M18 42L3 12C3 5.37258 9.71573 0 18 0C26.2843 0 33 5.37258 33 12L18 42Z" fill="url(#ptrGrad)" stroke="#f5d4ca" stroke-width="1.5"/>
+                            <circle cx="18" cy="12" r="4" fill="#14090e"/>
+                            <defs>
+                                <linearGradient id="ptrGrad" x1="18" y1="0" x2="18" y2="42" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#f5d4ca"/>
+                                    <stop offset="1" stop-color="#c98876"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <canvas id="wheel-canvas" class="w-full h-full rounded-full shadow-[0_0_45px_rgba(0,0,0,0.9)] cursor-pointer touch-none"></canvas>
+
+                    <!-- Bouton central -->
+                    <button type="button" id="btn-spin-wheel" class="absolute z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-velvet-800 via-velvet-950 to-black border-2 border-rosegold-400 shadow-[0_0_28px_rgba(226,168,152,0.45)] flex flex-col items-center justify-center group active:scale-95 transition">
+                        <span class="font-serif text-lg sm:text-xl font-bold gold-gradient-text tracking-wider group-hover:scale-105 transition">TOURNER</span>
+                        <span class="text-[9px] uppercase tracking-widest text-rosegold-400/75 mt-0.5">La roue</span>
+                    </button>
+                </div>
+
+                <p id="wheel-hint" class="text-xs text-rosegold-300/75 mt-3 animate-pulse-hint text-center">
+                    Appuyez au centre ou faites glisser la roue d'un coup de doigt
+                </p>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- CARTE DÉFI (RÉSULTAT DU TIRAGE)                           -->
+            <!-- ========================================================= -->
+            <div id="challenge-card" class="hidden glass-panel rounded-3xl p-5 sm:p-6 border border-rosegold-400/50 shadow-glow-crimson space-y-5">
+
+                <div class="flex items-center justify-between text-xs border-b border-rosegold-400/15 pb-3">
+                    <span class="font-semibold text-rosegold-300">Pour <span id="card-actor-name" class="text-white">Joueur 1</span></span>
+                    <span id="card-intensity-tag" class="px-2.5 py-0.5 rounded-full bg-crimson-800/80 border border-rosegold-400/30 text-[11px] text-rosegold-300">🌸 Doux</span>
+                </div>
+
+                <!-- Action + Badge Jouet + Zone -->
+                <div class="space-y-4 text-center">
+                    <!-- Badge Accessoire Recommandé (affiché uniquement si un jouet actif est sélectionné) -->
+                    <div id="card-toy-badge-wrap" class="hidden flex justify-center">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-gradient-to-r from-crimson-800 via-velvet-800 to-crimson-800 border border-rosegold-400/60 shadow-glow">
+                            <span id="card-toy-icon" class="text-lg">📳</span>
+                            <div class="text-left">
+                                <span class="block text-[9px] uppercase tracking-widest text-rosegold-400 leading-none">Accessoire recommandé</span>
+                                <span id="card-toy-name" class="text-xs font-bold text-white">Vibromasseur / Bullet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-rosegold-400/75 mb-1">Action à réaliser</p>
+                        <h3 id="card-action-text" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+                            Embrasser lentement et avec passion
+                        </h3>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3">
+                        <span class="h-px w-10 bg-rosegold-400/25"></span>
+                        <span class="text-rosegold-400 text-xs">✦</span>
+                        <span class="h-px w-10 bg-rosegold-400/25"></span>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-rosegold-400/75 mb-1">
+                            Zone ciblée sur <span id="card-receiver-name" class="text-white font-semibold">Partenaire</span>
+                        </p>
+                        <h4 id="card-zone-text" class="font-serif text-2xl sm:text-3xl font-semibold gold-gradient-text leading-tight">
+                            Le cou et la nuque
+                        </h4>
+                    </div>
+                </div>
+
+                <!-- Piment bonus -->
+                <div class="bg-velvet-950/85 rounded-2xl p-3.5 border border-rosegold-400/20 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-crimson-800/70 border border-rosegold-400/35 flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="text-sm">🔥</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-rosegold-400 font-semibold">Piment bonus</p>
+                        <p id="card-spice-text" class="text-xs sm:text-sm text-rosegold-300 leading-snug mt-0.5">
+                            Les yeux bandés, sans utiliser les mains.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Minuteur intégré avec barre de progression -->
+                <div class="bg-velvet-900/95 rounded-2xl p-3.5 border border-rosegold-400/25 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="timer-display" class="w-14 h-11 rounded-xl bg-velvet-950 border border-rosegold-400/40 flex items-center justify-center font-mono text-base font-bold text-rosegold-300">
+                                00:45
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-white">Minuteur du défi</p>
+                                <p id="timer-status-text" class="text-[11px] text-rosegold-400/75">Prêt à démarrer</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-timer-start-pause" class="px-3.5 py-2 rounded-xl bg-rosegold-400/20 hover:bg-rosegold-400/30 border border-rosegold-400/45 text-xs font-semibold text-rosegold-300 transition">
+                                Démarrer
+                            </button>
+                            <button type="button" id="btn-timer-reset" class="p-2 rounded-xl btn-velvet text-rosegold-400 hover:text-white" title="Réinitialiser">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barre de progression -->
+                    <div class="w-full h-1.5 bg-velvet-950 rounded-full overflow-hidden">
+                        <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-crimson-500 to-rosegold-400 transition-all duration-300" style="width: 100%;"></div>
+                    </div>
+
+                    <!-- Durées rapides -->
+                    <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+                        <button type="button" data-sec="30" class="timer-preset py-1 rounded-lg text-[11px] font-medium btn-velvet text-rosegold-300">30s</button>
+                        <button type="button" data-sec="45" class="timer-preset py-1 rounded-lg text-[11px] font-medium btn-velvet text-rosegold-300">45s</button>
+                        <button type="button" data-sec="60" class="timer-preset py-1 rounded-lg text-[11px] font-medium btn-velvet text-rosegold-300">60s</button>
+                        <button type="button" data-sec="90" class="timer-preset py-1 rounded-lg text-[11px] font-medium btn-velvet text-rosegold-300">90s</button>
+                        <button type="button" data-sec="120" class="timer-preset py-1 rounded-lg text-[11px] font-medium btn-velvet text-rosegold-300">120s</button>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action de fin de tour -->
+                <div class="flex flex-col gap-2.5 pt-1">
+                    <button type="button" id="btn-challenge-done" class="w-full py-4 px-4 rounded-2xl btn-gold text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-glow">
+                        <span>Défi relevé — Tour suivant ✨</span>
+                    </button>
+
+                    <button type="button" id="btn-challenge-reroll" class="w-full py-3 px-4 rounded-2xl btn-velvet text-xs font-semibold text-rosegold-300 hover:text-white flex items-center justify-center gap-1.5">
+                        <span>Relancer la roue 🎲</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="w-full max-w-xl mx-auto px-4 py-3 text-center">
+        <p class="text-[11px] text-rosegold-400/45">
+            100% privé • Aucune donnée envoyée • Sauvegardé sur votre appareil
+        </p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODALE "IDÉES & JOUETS"                                   -->
+    <!-- ========================================================= -->
+    <div id="modal-manager" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl border border-rosegold-400/35 shadow-2xl overflow-hidden flex flex-col max-h-[88vh] animate-card-reveal">
+
+            <!-- En-tête Modale -->
+            <div class="p-4 sm:p-5 border-b border-rosegold-400/15 flex items-center justify-between bg-velvet-950/70">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold gold-gradient-text">Idées &amp; Coffret Jouets</h3>
+                    <p class="text-xs text-rosegold-300/70">Gérez vos accessoires et ajoutez vos envies sur mesure.</p>
+                </div>
+                <button type="button" id="btn-close-modal" class="p-2 rounded-full btn-velvet text-rosegold-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Onglets de la Modale -->
+            <div class="grid grid-cols-2 border-b border-rosegold-400/15 bg-velvet-950/40">
+                <button type="button" id="tab-btn-toys" class="py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-rosegold-400 text-white transition">
+                    🎁 Coffret Jouets
+                </button>
+                <button type="button" id="tab-btn-ideas" class="py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-rosegold-300/60 hover:text-white transition">
+                    ✨ Ajouter une idée
+                </button>
+            </div>
+
+            <!-- Contenu Onglet 1 : Coffret Jouets -->
+            <div id="tab-panel-toys" class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-rosegold-300">Accessoires actifs (<span id="modal-toys-counter">8</span>)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="btn-modal-check-all" class="px-2.5 py-1.5 rounded-lg btn-velvet text-[11px] font-medium text-rosegold-300 hover:text-white">
+                            Tout cocher
+                        </button>
+                        <button type="button" id="btn-modal-uncheck-all" class="px-2.5 py-1.5 rounded-lg btn-velvet text-[11px] font-medium text-rosegold-300 hover:text-white">
+                            Tout décocher
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste interactive des jouets -->
+                <div id="modal-toys-container" class="flex flex-wrap gap-2"></div>
+
+                <!-- Bouton Enregistrer ma sélection -->
+                <button type="button" id="btn-modal-save-toys" class="w-full py-3 rounded-xl btn-gold text-xs uppercase tracking-wider font-bold">
+                    Enregistrer ma sélection
+                </button>
+
+                <!-- Ajouter un jouet personnalisé -->
+                <div class="pt-3 border-t border-rosegold-400/15 space-y-2.5">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-rosegold-400">
+                        Ajouter un jouet de votre calendrier
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-custom-toy" placeholder="Ex: Œuf vibrant télécommandé, Pinces douces..." maxlength="50"
+                            class="flex-1 bg-velvet-950/90 border border-rosegold-400/30 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-rosegold-400/40 focus:outline-none focus:border-rosegold-400">
+                        <button type="button" id="btn-add-custom-toy" class="px-4 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-600 border border-rosegold-400/40 text-xs font-bold text-white shrink-0">
+                            + Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu Onglet 2 : Ajouter une idée -->
+            <div id="tab-panel-ideas" class="hidden p-4 sm:p-5 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-3 gap-1.5" id="custom-idea-type-group">
+                    <button type="button" data-idea-type="actions" class="idea-type-btn py-2 rounded-xl text-xs font-semibold border border-rosegold-400 bg-crimson-800/80 text-white">+ Action</button>
+                    <button type="button" data-idea-type="zones" class="idea-type-btn py-2 rounded-xl text-xs font-semibold border border-rosegold-400/20 bg-velvet-950/70 text-rosegold-300">+ Zone</button>
+                    <button type="button" data-idea-type="spices" class="idea-type-btn py-2 rounded-xl text-xs font-semibold border border-rosegold-400/20 bg-velvet-950/70 text-rosegold-300">+ Piment</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <input type="text" id="input-custom-idea-text" placeholder="Ex: Masser lentement avec de l'huile chaude..." maxlength="85"
+                        class="w-full bg-velvet-950/90 border border-rosegold-400/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-rosegold-400/40 focus:outline-none focus:border-rosegold-400">
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <select id="select-custom-idea-level" class="bg-velvet-950/90 border border-rosegold-400/30 rounded-xl px-3 py-2 text-xs text-rosegold-300 focus:outline-none">
+                            <option value="soft">🌸 Niv. 1 : Doux</option>
+                            <option value="spicy">🔥 Niv. 2 : Pimenté</option>
+                            <option value="hot" selected>📳 Niv. 3 : Torride</option>
+                            <option value="extreme">🔞 Niv. 4 : Sans Tabou</option>
+                        </select>
+
+                        <select id="select-custom-idea-target" class="bg-velvet-950/90 border border-rosegold-400/30 rounded-xl px-3 py-2 text-xs text-rosegold-300 focus:outline-none">
+                            <option value="all">Pour : Tous</option>
+                            <option value="F">Pour : Femme</option>
+                            <option value="H">Pour : Homme</option>
+                            <option value="N">Pour : Neutre</option>
+                        </select>
+
+                        <button type="button" id="btn-add-custom-idea" class="px-4 py-2 rounded-xl btn-gold text-xs font-bold">
+                            Enregistrer
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-rosegold-400/15 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-rosegold-400">Vos idées enregistrées (<span id="custom-ideas-count">0</span>)</span>
+                        <button type="button" id="btn-clear-all-ideas" class="hidden text-[11px] text-crimson-500 hover:underline">Tout supprimer</button>
+                    </div>
+                    <div id="custom-ideas-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICATION -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+        <div class="px-5 py-2.5 rounded-full bg-velvet-800 border border-rosegold-400/60 text-xs font-semibold text-white shadow-2xl flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rosegold-400"></span>
+            <span id="toast-text">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. BASE DE DONNÉES : ACCESSOIRES, ACTIONS, ZONES & PIMENTS
+         * =========================================================================
+         */
+        const DEFAULT_TOYS = [
+            { id: "bullet", icon: "📳", label: "Vibromasseur / Bullet" },
+            { id: "wave", icon: "🌷", label: "Stimulateur à ondes / Clitoridien" },
+            { id: "blindfold", icon: "🙈", label: "Bandeau / Foulard" },
+            { id: "cuffs", icon: "🔗", label: "Menottes / Liens doux" },
+            { id: "feather", icon: "🪶", label: "Plumeau / Cravache douce" },
+            { id: "oil", icon: "🕯️", label: "Huile / Lubrifiant / Glaçon" },
+            { id: "ring", icon: "💍", label: "Anneau vibrant / Plug / Perles" },
+            { id: "surprise", icon: "🎲", label: "Surprise du calendrier" }
+        ];
+
+        const GAME_DATA = {
+            actions: [
+                // NIVEAU 1 : DOUX & SENSUEL
+                { cat: "Embrasser", slice: "Embrasser", text: "Embrasser lentement et langoureusement, en s'attardant à chaque millimètre", level: "soft", target: "all" },
+                { cat: "Embrasser", slice: "Embrasser", text: "Déposer une pluie de baisers légers puis un baiser profond et appuyé", level: "soft", target: "all" },
+                { cat: "Masser", slice: "Masser", text: "Masser profondément à pleines mains en relâchant chaque tension", level: "soft", target: "all" },
+                { cat: "Masser", slice: "Masser", text: "Masser du bout des doigts en dessinant de grands cercles lents", level: "soft", target: "all" },
+                { cat: "Caresser", slice: "Effleurer", text: "Effleurer à peine du bout des ongles et de la pulpe des doigts", level: "soft", target: "all" },
+                { cat: "Caresser", slice: "Caresser", text: "Caresser avec la paume chaude puis du revers de la main", level: "soft", target: "all" },
+                { cat: "Taquiner", slice: "Souffler", text: "Souffler un air chaud puis frais tout près de la peau pour déclencher des frissons", level: "soft", target: "all" },
+                { cat: "Jouet", slice: "Plumeau", text: "Faire glisser le plumeau sur la peau pendant que ton/ta partenaire ferme les yeux", level: "soft", target: "all", toyId: "feather" },
+                { cat: "Jouet", slice: "Huile tiède", text: "Verser quelques gouttes d'huile chauffée dans tes mains et masser langoureusement", level: "soft", target: "all", toyId: "oil" },
+                { cat: "Surprise", slice: "Défi Surprise", text: "Chuchoter à l'oreille ce que tu as envie de lui faire ce soir, tout en caressant", level: "soft", target: "all" },
+
+                // NIVEAU 2 : COQUIN & PIMENTÉ
+                { cat: "Mordiller", slice: "Mordiller", text: "Mordiller délicatement la peau puis apaiser aussitôt d'un baiser humide", level: "spicy", target: "all" },
+                { cat: "Mordiller", slice: "Mordiller", text: "Pincer doucement avec les lèvres et tirer légèrement avant de relâcher", level: "spicy", target: "all" },
+                { cat: "Lécher", slice: "Lécher", text: "Lécher lentement de bas en haut en prenant tout son temps", level: "spicy", target: "all" },
+                { cat: "Lécher", slice: "Lécher", text: "Tracer des cercles humides avec le bout de la langue en accélérant peu à peu", level: "spicy", target: "all" },
+                { cat: "Suçoter", slice: "Suçoter", text: "Suçoter et aspirer délicatement en variant la pression et le rythme", level: "spicy", target: "all" },
+                { cat: "Taquiner", slice: "Taquiner", text: "Retirer lentement un vêtement avec les dents ou d'une seule main tout en embrassant", level: "spicy", target: "all" },
+                { cat: "Taquiner", slice: "Fessée", text: "Donner trois petites claques coquines du plat de la main puis masser chaudement", level: "spicy", target: "all" },
+                { cat: "Jouet", slice: "À l'aveugle", text: "Nouer le bandeau sur ses yeux et alterner baisers chauds et frôlements imprévisibles", level: "spicy", target: "all", toyId: "blindfold" },
+                { cat: "Jouet", slice: "Chaud / Froid", text: "Faire glisser un glaçon puis réchauffer immédiatement la trace avec la langue", level: "spicy", target: "all", toyId: "oil" },
+                { cat: "Jouet", slice: "Cravache", text: "Donner de légères touches de cravache douce ou plumeau puis caresser", level: "spicy", target: "all", toyId: "feather" },
+                { cat: "Surprise", slice: "Défi Surprise", text: "Guider les mains de ton/ta partenaire exactement là où tu veux qu'il/elle te touche", level: "spicy", target: "all" },
+
+                // NIVEAU 3 : TORRIDE & JOUETS
+                { cat: "Jouet", slice: "Vibrer", text: "Faire glisser le vibromasseur en augmentant progressivement la vitesse", level: "hot", target: "all", toyId: "bullet" },
+                { cat: "Jouet", slice: "Ondes", text: "Stimuler avec le stimulateur à ondes en alternant douceur et pulsations", level: "hot", target: "F", toyId: "wave" },
+                { cat: "Jouet", slice: "Vibrer +", text: "Faire vibrer le bullet le long de la verge et du périnée en maintenant la base", level: "hot", target: "H", toyId: "bullet" },
+                { cat: "Jouet", slice: "Attacher", text: "Attacher ses poignets avec les liens doux et explorer son corps à ta guise", level: "hot", target: "all", toyId: "cuffs" },
+                { cat: "Jouet", slice: "Anneau / Plug", text: "Mettre en place l'anneau vibrant ou préparer délicatement avec lubrifiant", level: "hot", target: "all", toyId: "ring" },
+                { cat: "Zone Intime", slice: "Zone Intime", text: "Caresser intimement avec les doigts et la bouche en faisant monter le désir", level: "hot", target: "all" },
+                { cat: "Lécher", slice: "Lécher +", text: "Alterner coups de langue lents et larges avec des mouvements rapides et ciblés", level: "hot", target: "all" },
+                { cat: "Suçoter", slice: "Suçoter +", text: "Envelopper avec la bouche et suçoter avec gourmandise en gardant un rythme régulier", level: "hot", target: "all" },
+                { cat: "Jouet", slice: "Surprise", text: "Piocher un accessoire surprise du coffret et improviser une stimulation ciblée", level: "hot", target: "all", toyId: "surprise" },
+                { cat: "Surprise", slice: "Défi Surprise", text: "Maintenir le contact peau contre peau en frottant lentement vos bassins", level: "hot", target: "all" },
+
+                // NIVEAU 4 : GRAND JEU / SANS TABOU
+                { cat: "Jouet", slice: "Sans retenue", text: "Double stimulation : langue et bouche combinées aux vibrations du bullet", level: "extreme", target: "all", toyId: "bullet" },
+                { cat: "Jouet", slice: "Edging", text: "Amener au bord de l'orgasme avec le stimulateur à ondes, couper 5s, puis reprendre", level: "extreme", target: "F", toyId: "wave" },
+                { cat: "Jouet", slice: "Sans répit", text: "Anneau vibrant en place : suçoter, caresser et faire vibrer sans aucun répit", level: "extreme", target: "H", toyId: "ring" },
+                { cat: "Jouet", slice: "Emprise", text: "Poignets attachés et yeux bandés : enchaîner langue, doigts et vibrations", level: "extreme", target: "all", toyId: "cuffs" },
+                { cat: "Jouet", slice: "Grand Jeu", text: "Choisir 2 accessoires du coffret et mener la danse sans aucune retenue", level: "extreme", target: "all", toyId: "surprise" },
+                { cat: "Zone Intime", slice: "Fièvre", text: "Stimuler intimement à deux mains et avec la bouche avec une intensité maximale", level: "extreme", target: "all" },
+                { cat: "Taquiner", slice: "Fessée +", text: "Alterner fessées appuyées et caresses intimes profondes", level: "extreme", target: "all" },
+                { cat: "Surprise", slice: "Défi Surprise", text: "Prendre la position que tu préfères et imposer ton rythme pendant tout le chrono", level: "extreme", target: "all" }
+            ],
+
+            zones: [
+                // NIVEAU 1 : DOUX
+                { text: "La nuque et les côtés du cou", level: "soft", target: "all" },
+                { text: "Les lèvres et le coin de la bouche", level: "soft", target: "all" },
+                { text: "Les lobes d'oreilles et l'arrière des oreilles", level: "soft", target: "all" },
+                { text: "Le creux des reins et le bas du dos", level: "soft", target: "all" },
+                { text: "Les épaules et le creux des clavicules", level: "soft", target: "all" },
+                { text: "L'intérieur des poignets et des avant-bras", level: "soft", target: "all" },
+                { text: "Le long de la colonne vertébrale", level: "soft", target: "all" },
+                { text: "L'arrière des genoux et les mollets", level: "soft", target: "all" },
+
+                // NIVEAU 2 : PIMENTÉ
+                { text: "L'intérieur des cuisses, en remontant doucement", level: "spicy", target: "all" },
+                { text: "Le bas du ventre et le creux des hanches", level: "spicy", target: "all" },
+                { text: "Les fesses et le pli sous-fessier", level: "spicy", target: "all" },
+                { text: "Les seins et la pointe des tétons", level: "spicy", target: "F" },
+                { text: "Le torse et les tétons", level: "spicy", target: "H" },
+                { text: "Le buste et la poitrine", level: "spicy", target: "N" },
+                { text: "L'aine et le haut du pubis", level: "spicy", target: "all" },
+
+                // NIVEAU 3 : TORRIDE & JOUETS
+                { text: "La vulve, les lèvres intimes et le clitoris", level: "hot", target: "F" },
+                { text: "Le gland, le frein et les testicules", level: "hot", target: "H" },
+                { text: "Le sexe et les zones les plus intimes", level: "hot", target: "N" },
+                { text: "Le périnée et le sillon interfessier", level: "hot", target: "all" },
+                { text: "La poitrine entièrement découverte et les tétons", level: "hot", target: "F" },
+                { text: "La base du sexe et l'intérieur des cuisses", level: "hot", target: "H" },
+
+                // NIVEAU 4 : SANS TABOU
+                { text: "Le clitoris et l'entrée du vagin", level: "extreme", target: "F" },
+                { text: "Le pénis, les testicules et le périnée", level: "extreme", target: "H" },
+                { text: "Toutes les zones érogènes intimes, sans exception", level: "extreme", target: "all" },
+                { text: "Les zones intimes et les fesses en alternance", level: "extreme", target: "all" }
+            ],
+
+            spices: [
+                { text: "Les yeux bandés pendant toute la durée du défi.", level: "soft", duration: 45 },
+                { text: "Sans utiliser les mains (uniquement la bouche, la langue ou le jouet).", level: "spicy", duration: 45 },
+                { text: "En maintenant un contact visuel intense sans détourner le regard.", level: "soft", duration: 30 },
+                { text: "En silence absolu : celui/celle qui reçoit n'a pas le droit de gémir.", level: "spicy", duration: 45 },
+                { text: "Au ralenti : divisez votre vitesse habituelle par trois.", level: "soft", duration: 60 },
+                { text: "En chuchotant des mots doux ou coquins à chaque pause.", level: "soft", duration: 45 },
+                { text: "Pendant que l'autre guide ta main et choisit la pression.", level: "hot", duration: 60 },
+                { text: "Les mains de celui/celle qui reçoit restent bloquées derrière le dos.", level: "hot", duration: 60 },
+                { text: "Varier l'intensité du minimum jusqu'au maximum toutes les 15 secondes.", level: "hot", duration: 60 },
+                { text: "Alterner 10 secondes très douces et 10 secondes très intenses.", level: "hot", duration: 60 },
+                { text: "Maintenir juste au bord du plaisir sans le laisser aboutir avant la fin du chrono.", level: "extreme", duration: 90 },
+                { text: "Interdiction de s'arrêter une seule seconde avant le bip final.", level: "extreme", duration: 90 }
+            ]
+        };
+
+        /**
+         * =========================================================================
+         * 2. SYNTHÉTISEUR AUDIO WEB AUDIO API (ZÉRO URL EXTERNE)
+         * =========================================================================
+         */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playWheelTick() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(95, audioCtx.currentTime + 0.035);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {}
+        }
+
+        function playResultChime() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const notes = [329.63, 415.30, 493.88, 659.25];
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const start = audioCtx.currentTime + i * 0.07;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.48);
+                });
+            } catch (e) {}
+        }
+
+        function playTimerBeep() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.38);
+            } catch (e) {}
+        }
+
+        /**
+         * =========================================================================
+         * 3. ÉTAT GLOBAL & SAUVEGARDE LOCALE
+         * =========================================================================
+         */
+        const STORAGE_KEYS = {
+            PLAYERS: 'spinsin_vp_players_v2',
+            ACTIVE_TOYS: 'spinsin_vp_active_toys_v2',
+            CUSTOM_TOYS: 'spinsin_vp_custom_toys_v2',
+            CUSTOM_IDEAS: 'spinsin_vp_custom_ideas_v2'
+        };
+
+        const state = {
+            players: [
+                { name: "Joueur 1", profile: "F" },
+                { name: "Joueur 2", profile: "H" }
+            ],
+            mode: "progressive",       // 'progressive' | 'soft' | 'spicy' | 'hot' | 'extreme'
+            currentIntensity: "soft",  // 'soft' | 'spicy' | 'hot' | 'extreme'
+            activeToyIds: DEFAULT_TOYS.map(t => t.id),
+            customToys: [],            // [{ id, icon, label }]
+            customIdeas: [],           // [{ id, type, text, level, target }]
+            turnCount: 1,
+            actorIndex: 0,
+            soundEnabled: true,
+            wheelSegments: [],
+            wheelAngle: 0,
+            isSpinning: false,
+            pendingChallenge: null,
+            deck: {
+                // Paquets sans remise par joueur receveur ('0' ou '1')
+                actions: { 0: [], 1: [] },
+                zones: { 0: [], 1: [] },
+                spices: [],
+                // Historique récent pour éviter toute répétition immédiate même lors d'un remélange
+                recentActionTexts: [],
+                recentActionCats: [],
+                recentZoneTexts: [],
+                recentSpiceTexts: [],
+                recentPairKeys: []
+            },
+            timer: {
+                total: 45,
+                remaining: 45,
+                running: false,
+                intervalId: null
+            }
+        };
+
+        function loadFromStorage() {
+            try {
+                const pRaw = localStorage.getItem(STORAGE_KEYS.PLAYERS);
+                if (pRaw) {
+                    const parsed = JSON.parse(pRaw);
+                    if (Array.isArray(parsed) && parsed.length === 2) {
+                        state.players = parsed;
+                    }
+                }
+                const ctRaw = localStorage.getItem(STORAGE_KEYS.CUSTOM_TOYS);
+                if (ctRaw) {
+                    state.customToys = JSON.parse(ctRaw) || [];
+                }
+                const atRaw = localStorage.getItem(STORAGE_KEYS.ACTIVE_TOYS);
+                if (atRaw !== null) {
+                    state.activeToyIds = JSON.parse(atRaw) || [];
+                }
+                const ciRaw = localStorage.getItem(STORAGE_KEYS.CUSTOM_IDEAS);
+                if (ciRaw) {
+                    state.customIdeas = JSON.parse(ciRaw) || [];
+                }
+            } catch (e) {}
+        }
+
+        function persistToys() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_TOYS, JSON.stringify(state.activeToyIds));
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_TOYS, JSON.stringify(state.customToys));
+            } catch (e) {}
+        }
+
+        function persistIdeas() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_IDEAS, JSON.stringify(state.customIdeas));
+            } catch (e) {}
+        }
+
+        function persistPlayers() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(state.players));
+            } catch (e) {}
+        }
+
+        /**
+         * =========================================================================
+         * 4. NOTIFICATIONS TOAST
+         * =========================================================================
+         */
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            text.textContent = message;
+            box.classList.remove('opacity-0', 'translate-y-3');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(box._timer);
+            box._timer = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        /**
+         * =========================================================================
+         * 5. GESTION DU COFFRET JOUETS (SYNCHRONISÉ SETUP + MODALE)
+         * =========================================================================
+         */
+        function getAllAvailableToys() {
+            return [...DEFAULT_TOYS, ...state.customToys];
+        }
+
+        function renderToyBoxes() {
+            const allToys = getAllAvailableToys();
+            const count = state.activeToyIds.length;
+
+            const setupCounter = document.getElementById('setup-toys-counter');
+            const modalCounter = document.getElementById('modal-toys-counter');
+            if (setupCounter) setupCounter.textContent = count;
+            if (modalCounter) modalCounter.textContent = count;
+
+            const targets = [
+                { el: document.getElementById('setup-toys-container'), allowDelete: false },
+                { el: document.getElementById('modal-toys-container'), allowDelete: true }
+            ];
+
+            targets.forEach(({ el, allowDelete }) => {
+                if (!el) return;
+                el.innerHTML = allToys.map(toy => {
+                    const isChecked = state.activeToyIds.includes(toy.id);
+                    const deleteBadge = (allowDelete && toy.isCustom)
+                        ? `<span data-remove-toy="${toy.id}" class="ml-1.5 px-1.5 py-0.5 rounded-full bg-black/40 text-rosegold-300 hover:text-crimson-500 text-[10px]" title="Supprimer ce jouet">✕</span>`
+                        : '';
+                    return `
+                        <button type="button" data-toy-toggle="${toy.id}"
+                            class="px-3 py-2 rounded-full text-xs font-medium border transition flex items-center gap-1.5 select-none ${
+                                isChecked
+                                    ? 'border-rosegold-400 bg-crimson-800/85 text-white shadow-sm'
+                                    : 'border-rosegold-400/20 bg-velvet-950/70 text-rosegold-300/55 hover:border-rosegold-400/45'
+                            }">
+                            <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[10px] ${
+                                isChecked ? 'bg-rosegold-400 text-velvet-950 font-bold' : 'border border-rosegold-400/40'
+                            }">${isChecked ? '✓' : ''}</span>
+                            <span>${toy.icon}</span>
+                            <span>${toy.label}</span>
+                            ${deleteBadge}
+                        </button>
+                    `;
+                }).join('');
+            });
+        }
+
+        function toggleSingleToy(toyId) {
+            if (state.activeToyIds.includes(toyId)) {
+                state.activeToyIds = state.activeToyIds.filter(id => id !== toyId);
+            } else {
+                state.activeToyIds.push(toyId);
+            }
+            persistToys();
+            renderToyBoxes();
+            resetDeckQueues(true);
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                buildWheelSegments();
+            }
+        }
+
+        function checkAllToys() {
+            state.activeToyIds = getAllAvailableToys().map(t => t.id);
+            persistToys();
+            renderToyBoxes();
+            resetDeckQueues(true);
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                buildWheelSegments();
+            }
+            showToast("Tous les accessoires ont été cochés !");
+        }
+
+        function uncheckAllToys() {
+            state.activeToyIds = [];
+            persistToys();
+            renderToyBoxes();
+            resetDeckQueues(true);
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                buildWheelSegments();
+            }
+            showToast("Tous les accessoires ont été décochés.");
+        }
+
+        function saveToysSelectionExplicit() {
+            persistToys();
+            renderToyBoxes();
+            resetDeckQueues(true);
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                buildWheelSegments();
+            }
+            const n = state.activeToyIds.length;
+            showToast(n > 0 ? `Sélection enregistrée (${n} accessoire${n > 1 ? 's' : ''}) !` : "Sélection enregistrée (sans accessoire).");
+        }
+
+        /**
+         * =========================================================================
+         * 6. PIOCHE INTELLIGENTE SANS REMISE (ANTI-RÉPÉTITION) & ROUE
+         * =========================================================================
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function resetDeckQueues(keepHistory = true) {
+            state.deck.actions = { 0: [], 1: [] };
+            state.deck.zones = { 0: [], 1: [] };
+            state.deck.spices = [];
+            if (!keepHistory) {
+                state.deck.recentActionTexts = [];
+                state.deck.recentActionCats = [];
+                state.deck.recentZoneTexts = [];
+                state.deck.recentSpiceTexts = [];
+                state.deck.recentPairKeys = [];
+            }
+            updateDeckCounterUI();
+        }
+
+        function updateDeckCounterUI() {
+            const badge = document.getElementById('deck-remaining-badge');
+            if (!badge) return;
+            const receiverIdx = 1 - state.actorIndex;
+            const receiver = state.players[receiverIdx];
+            const pool = getFilteredActions(receiver.profile);
+            const remaining = state.deck.actions[receiverIdx].length || pool.length;
+            badge.textContent = `${remaining} neuves`;
+        }
+
+        function drawWithoutReplacement(deckArray, fullPool, recentList, keyExtractor) {
+            // Filtrer le paquet courant pour ne garder que des éléments encore valides dans le pool actuel
+            const validKeys = new Set(fullPool.map(keyExtractor));
+            let queue = deckArray.filter(item => validKeys.has(keyExtractor(item)));
+
+            // Si le paquet est vide, le reconstituer et le mélanger en plaçant les tirages récents à la fin
+            if (queue.length === 0) {
+                const shuffled = shuffleArray(fullPool);
+                const fresh = shuffled.filter(item => !recentList.includes(keyExtractor(item)));
+                const recent = shuffled.filter(item => recentList.includes(keyExtractor(item)));
+                queue = [...fresh, ...recent];
+            }
+
+            // Choisir en priorité le premier élément qui n'est pas dans les 3 derniers tirages
+            let pickIndex = queue.findIndex(item => !recentList.slice(-3).includes(keyExtractor(item)));
+            if (pickIndex === -1) pickIndex = 0;
+
+            const chosen = queue.splice(pickIndex, 1)[0];
+
+            // Remplacer le contenu du tableau d'état
+            deckArray.length = 0;
+            deckArray.push(...queue);
+
+            // Mémoriser dans l'historique récent (max 6 derniers)
+            const chosenKey = keyExtractor(chosen);
+            const existingPos = recentList.indexOf(chosenKey);
+            if (existingPos !== -1) recentList.splice(existingPos, 1);
+            recentList.push(chosenKey);
+            if (recentList.length > 6) recentList.shift();
+
+            return chosen;
+        }
+
+        function drawUniqueChallengeForCurrentTurn() {
+            const receiverIdx = 1 - state.actorIndex;
+            const receiver = state.players[receiverIdx];
+
+            const actionPool = getFilteredActions(receiver.profile);
+            const zonePool = getFilteredZones(receiver.profile);
+            const spicePool = getFilteredSpices();
+
+            // 1. Tirer une action sans remise, en évitant de répéter immédiatement la même catégorie de roue
+            let selectedAction = null;
+            for (let attempt = 0; attempt < 4; attempt++) {
+                const candidate = drawWithoutReplacement(
+                    state.deck.actions[receiverIdx],
+                    actionPool,
+                    state.deck.recentActionTexts,
+                    a => a.text
+                );
+                selectedAction = candidate;
+                const lastCat = state.deck.recentActionCats[state.deck.recentActionCats.length - 1];
+                if (!lastCat || candidate.cat !== lastCat || actionPool.length <= 2) {
+                    break;
+                }
+            }
+            if (selectedAction && selectedAction.cat) {
+                state.deck.recentActionCats.push(selectedAction.cat);
+                if (state.deck.recentActionCats.length > 4) state.deck.recentActionCats.shift();
+            }
+
+            // 2. Tirer une zone du corps sans remise
+            let selectedZone = drawWithoutReplacement(
+                state.deck.zones[receiverIdx],
+                zonePool,
+                state.deck.recentZoneTexts,
+                z => z.text
+            );
+
+            // Sécurité anti-paire identique (Action + Zone)
+            const pairKey = `${selectedAction.text}__${selectedZone.text}`;
+            if (state.deck.recentPairKeys.includes(pairKey) && zonePool.length > 1) {
+                selectedZone = drawWithoutReplacement(
+                    state.deck.zones[receiverIdx],
+                    zonePool,
+                    state.deck.recentZoneTexts,
+                    z => z.text
+                );
+            }
+            state.deck.recentPairKeys.push(`${selectedAction.text}__${selectedZone.text}`);
+            if (state.deck.recentPairKeys.length > 12) state.deck.recentPairKeys.shift();
+
+            // 3. Tirer un piment bonus sans remise
+            const selectedSpice = drawWithoutReplacement(
+                state.deck.spices,
+                spicePool,
+                state.deck.recentSpiceTexts,
+                s => s.text
+            );
+
+            updateDeckCounterUI();
+
+            return {
+                action: selectedAction,
+                zone: selectedZone,
+                spice: selectedSpice
+            };
+        }
+
+        function getAllowedLevels(intensity) {
+            if (intensity === 'soft') return ['soft'];
+            if (intensity === 'spicy') return ['soft', 'spicy'];
+            if (intensity === 'hot') return ['spicy', 'hot'];
+            return ['hot', 'extreme'];
+        }
+
+        function getFilteredActions(receiverProfile) {
+            const levels = getAllowedLevels(state.currentIntensity);
+            const customActions = state.customIdeas
+                .filter(i => i.type === 'actions')
+                .map(i => ({ cat: "Perso", slice: i.text.split(' ')[0], text: i.text, level: i.level, target: i.target }));
+
+            // Actions générées automatiquement pour les jouets personnalisés cochés
+            const customToyActions = state.customToys
+                .filter(t => state.activeToyIds.includes(t.id))
+                .map(t => ({
+                    cat: "Jouet",
+                    slice: t.label.split(' ')[0],
+                    text: `Stimuler et explorer avec : ${t.label}`,
+                    level: 'hot',
+                    target: 'all',
+                    toyId: t.id
+                }));
+
+            const all = [...GAME_DATA.actions, ...customActions, ...customToyActions];
+
+            const filtered = all.filter(item => {
+                const levelOk = levels.includes(item.level);
+                const profileOk = !item.target || item.target === 'all' || item.target === receiverProfile;
+                const toyOk = !item.toyId || state.activeToyIds.includes(item.toyId);
+                return levelOk && profileOk && toyOk;
+            });
+
+            if (filtered.length > 0) return filtered;
+            return all.filter(item => !item.toyId && (!item.target || item.target === 'all' || item.target === receiverProfile));
+        }
+
+        function getFilteredZones(receiverProfile) {
+            const levels = getAllowedLevels(state.currentIntensity);
+            const customZones = state.customIdeas.filter(i => i.type === 'zones');
+            const all = [...GAME_DATA.zones, ...customZones];
+
+            const filtered = all.filter(z => {
+                const levelOk = levels.includes(z.level);
+                const profileOk = !z.target || z.target === 'all' || z.target === receiverProfile;
+                return levelOk && profileOk;
+            });
+
+            return filtered.length > 0 ? filtered : all.filter(z => !z.target || z.target === 'all' || z.target === receiverProfile);
+        }
+
+        function getFilteredSpices() {
+            const levels = getAllowedLevels(state.currentIntensity);
+            const customSpices = state.customIdeas.filter(i => i.type === 'spices');
+            const all = [...GAME_DATA.spices, ...customSpices];
+            const filtered = all.filter(s => levels.includes(s.level));
+            return filtered.length > 0 ? filtered : all;
+        }
+
+        const WHEEL_PALETTE = [
+            { bg: "#63152c", text: "#faf2f4" },
+            { bg: "#220d17", text: "#f5d4ca" },
+            { bg: "#851b3a", text: "#faf2f4" },
+            { bg: "#321322", text: "#e2a898" },
+            { bg: "#9e2246", text: "#faf2f4" },
+            { bg: "#1a0a11", text: "#f5d4ca" },
+            { bg: "#731833", text: "#faf2f4" },
+            { bg: "#2b101d", text: "#e2a898" },
+            { bg: "#8f1d3e", text: "#faf2f4" },
+            { bg: "#1f0b15", text: "#f5d4ca" }
+        ];
+
+        const canvas = document.getElementById('wheel-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function buildWheelSegments(guaranteedAction = null) {
+            const receiver = state.players[1 - state.actorIndex];
+            const pool = getFilteredActions(receiver.profile);
+
+            // Construire 10 segments variés avec libellés distincts
+            const seenSlices = new Set();
+            let picked = [];
+
+            if (guaranteedAction) {
+                picked.push(guaranteedAction);
+                seenSlices.add(guaranteedAction.slice);
+            }
+
+            const shuffledPool = shuffleArray(pool);
+
+            // D'abord remplir avec des libellés de cases uniques
+            for (const item of shuffledPool) {
+                if (picked.length >= 10) break;
+                if (!seenSlices.has(item.slice)) {
+                    seenSlices.add(item.slice);
+                    picked.push(item);
+                }
+            }
+
+            // Compléter jusqu'à 10 segments si le pool a moins de 10 libellés distincts
+            for (const item of shuffledPool) {
+                if (picked.length >= 10) break;
+                if (!picked.includes(item)) {
+                    picked.push(item);
+                }
+            }
+
+            while (picked.length < 10 && pool.length > 0) {
+                picked.push(pool[picked.length % pool.length]);
+            }
+
+            state.wheelSegments = shuffleArray(picked.slice(0, 10));
+            updateDeckCounterUI();
+            drawWheel();
+        }
+
+        function resizeWheelCanvas() {
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            const size = parent.clientWidth || 310;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+            drawWheel();
+        }
+
+        function drawWheel() {
+            if (!state.wheelSegments.length) return;
+            const size = canvas.parentElement.clientWidth || 310;
+            const center = size / 2;
+            const radius = center - 6;
+            const total = state.wheelSegments.length;
+            const arc = (2 * Math.PI) / total;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // Anneau extérieur or rose
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(center, center, radius + 4, 0, 2 * Math.PI);
+            ctx.fillStyle = "#e2a898";
+            ctx.fill();
+            ctx.restore();
+
+            for (let i = 0; i < total; i++) {
+                const startAngle = state.wheelAngle + i * arc;
+                const style = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, startAngle + arc);
+                ctx.closePath();
+                ctx.fillStyle = style.bg;
+                ctx.fill();
+
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = "rgba(226, 168, 152, 0.35)";
+                ctx.stroke();
+
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = style.text;
+                ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif";
+
+                const rawLabel = state.wheelSegments[i].slice || state.wheelSegments[i].text.split(' ')[0];
+                const label = rawLabel.length > 13 ? rawLabel.slice(0, 12) + '…' : rawLabel;
+                ctx.fillText(label, radius - 18, 4);
+
+                ctx.beginPath();
+                ctx.arc(radius - 9, 0, 2, 0, 2 * Math.PI);
+                ctx.fillStyle = "#e2a898";
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // Cercle central
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(center, center, 52, 0, 2 * Math.PI);
+            ctx.strokeStyle = "rgba(245, 212, 202, 0.45)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * =========================================================================
+         * 7. ANIMATION DE ROTATION & CARTE DÉFI
+         * =========================================================================
+         */
+        let previousTickSlice = -1;
+
+        function spinWheel() {
+            if (state.isSpinning) return;
+            ensureAudio();
+
+            state.isSpinning = true;
+            document.getElementById('wheel-hint').classList.add('opacity-0');
+            document.getElementById('challenge-card').classList.add('hidden');
+
+            // 1. Piocher le défi garanti sans répétition avant le lancer
+            const drawnChallenge = drawUniqueChallengeForCurrentTurn();
+            state.pendingChallenge = drawnChallenge;
+
+            // 2. S'assurer que l'action piochée est bien présente sur la roue et trouver son index exact
+            let targetIndex = state.wheelSegments.findIndex(seg => seg.text === drawnChallenge.action.text);
+            if (targetIndex === -1) {
+                buildWheelSegments(drawnChallenge.action);
+                targetIndex = state.wheelSegments.findIndex(seg => seg.text === drawnChallenge.action.text);
+                if (targetIndex === -1) targetIndex = 0;
+            }
+
+            // 3. Calculer l'angle final exact pour que le pointeur en haut (1.5 * PI) tombe au centre du segment cible
+            const count = state.wheelSegments.length;
+            const arc = (2 * Math.PI) / count;
+            const jitter = (Math.random() - 0.5) * arc * 0.55; // léger décalage naturel à l'intérieur de la case
+            const desiredFinalAngle = ((1.5 * Math.PI - (targetIndex + 0.5) * arc - jitter) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+
+            const currentNormalized = ((state.wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            let forwardDelta = (desiredFinalAngle - currentNormalized + 2 * Math.PI) % (2 * Math.PI);
+            const fullSpins = 5 + Math.floor(Math.random() * 3);
+            const deltaAngle = fullSpins * 2 * Math.PI + forwardDelta;
+
+            const initialAngle = state.wheelAngle;
+            const durationMs = 3400 + Math.random() * 500;
+            const t0 = performance.now();
+            const pointerEl = document.getElementById('wheel-pointer');
+
+            function step(now) {
+                const elapsed = now - t0;
+                const progress = Math.min(elapsed / durationMs, 1);
+                const ease = 1 - Math.pow(1 - progress, 3.5);
+                state.wheelAngle = (initialAngle + deltaAngle * ease) % (2 * Math.PI);
+
+                drawWheel();
+
+                const pointerAngle = (1.5 * Math.PI - state.wheelAngle + 4 * Math.PI) % (2 * Math.PI);
+                const sliceIndex = Math.floor(pointerAngle / arc) % count;
+
+                if (sliceIndex !== previousTickSlice) {
+                    previousTickSlice = sliceIndex;
+                    playWheelTick();
+                    pointerEl.style.transform = "rotate(-15deg)";
+                    setTimeout(() => { pointerEl.style.transform = "rotate(0deg)"; }, 55);
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    state.isSpinning = false;
+                    openChallengeCard(state.pendingChallenge);
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function openChallengeCard(challenge) {
+            playResultChime();
+
+            const actor = state.players[state.actorIndex];
+            const receiver = state.players[1 - state.actorIndex];
+
+            const selectedAction = challenge.action;
+            const zone = challenge.zone || { text: "Le cou et la nuque" };
+            const spice = challenge.spice || { text: "Prenez tout votre temps.", duration: 45 };
+
+            const intensityBadges = {
+                soft: "🌸 Niv. 1 — Doux",
+                spicy: "🔥 Niv. 2 — Pimenté",
+                hot: "📳 Niv. 3 — Torride",
+                extreme: "🔞 Niv. 4 — Sans Tabou"
+            };
+
+            document.getElementById('card-actor-name').textContent = actor.name;
+            document.getElementById('card-intensity-tag').textContent = intensityBadges[state.currentIntensity];
+            document.getElementById('card-action-text').textContent = selectedAction.text;
+            document.getElementById('card-receiver-name').textContent = receiver.name;
+            document.getElementById('card-zone-text').textContent = zone.text;
+            document.getElementById('card-spice-text').textContent = spice.text;
+
+            // Badge Accessoire Recommandé (uniquement si un jouet coché est utilisé)
+            const toyWrap = document.getElementById('card-toy-badge-wrap');
+            if (selectedAction.toyId && state.activeToyIds.includes(selectedAction.toyId)) {
+                const toyObj = getAllAvailableToys().find(t => t.id === selectedAction.toyId);
+                if (toyObj) {
+                    document.getElementById('card-toy-icon').textContent = toyObj.icon || "🎁";
+                    document.getElementById('card-toy-name').textContent = toyObj.label;
+                    toyWrap.classList.remove('hidden');
+                } else {
+                    toyWrap.classList.add('hidden');
+                }
+            } else {
+                toyWrap.classList.add('hidden');
+            }
+
+            const defaultSec = { soft: 45, spicy: 45, hot: 60, extreme: 90 };
+            resetTimerTo(spice.duration || defaultSec[state.currentIntensity] || 45);
+
+            // Basculer proprement de la roue vers la carte défi
+            document.getElementById('wheel-stage').classList.add('hidden');
+            const card = document.getElementById('challenge-card');
+            card.classList.remove('hidden');
+            void card.offsetWidth;
+            card.classList.add('animate-card-reveal');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * =========================================================================
+         * 8. MINUTEUR INTÉGRÉ
+         * =========================================================================
+         */
+        function formatMMSS(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function resetTimerTo(seconds) {
+            clearInterval(state.timer.intervalId);
+            state.timer.total = seconds;
+            state.timer.remaining = seconds;
+            state.timer.running = false;
+
+            const display = document.getElementById('timer-display');
+            display.textContent = formatMMSS(seconds);
+            display.classList.remove('text-crimson-500', 'animate-pulse');
+
+            document.getElementById('timer-status-text').textContent = "Prêt à démarrer";
+            document.getElementById('btn-timer-start-pause').textContent = "Démarrer";
+            document.getElementById('timer-progress-bar').style.width = "100%";
+
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                if (parseInt(btn.dataset.sec, 10) === seconds) {
+                    btn.classList.add('border-rosegold-400', 'bg-crimson-800/70', 'text-white');
+                } else {
+                    btn.classList.remove('border-rosegold-400', 'bg-crimson-800/70', 'text-white');
+                }
+            });
+        }
+
+        function toggleTimerRun() {
+            const btn = document.getElementById('btn-timer-start-pause');
+            const status = document.getElementById('timer-status-text');
+            const display = document.getElementById('timer-display');
+            const bar = document.getElementById('timer-progress-bar');
+
+            if (state.timer.running) {
+                clearInterval(state.timer.intervalId);
+                state.timer.running = false;
+                btn.textContent = "Reprendre";
+                status.textContent = "En pause";
+            } else {
+                if (state.timer.remaining <= 0) {
+                    state.timer.remaining = state.timer.total;
+                }
+                state.timer.running = true;
+                btn.textContent = "Pause";
+                status.textContent = "En cours...";
+
+                state.timer.intervalId = setInterval(() => {
+                    state.timer.remaining--;
+                    const rem = Math.max(0, state.timer.remaining);
+                    display.textContent = formatMMSS(rem);
+                    bar.style.width = `${(rem / state.timer.total) * 100}%`;
+
+                    if (rem <= 0) {
+                        clearInterval(state.timer.intervalId);
+                        state.timer.running = false;
+                        btn.textContent = "Terminé";
+                        status.textContent = "Temps écoulé !";
+                        display.classList.add('text-crimson-500', 'animate-pulse');
+                        playTimerBeep();
+                    }
+                }, 1000);
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 9. NAVIGATION DES TOURS & INTERFACE DE JEU
+         * =========================================================================
+         */
+        function refreshGameHUD() {
+            const actor = state.players[state.actorIndex];
+            const receiver = state.players[1 - state.actorIndex];
+
+            document.getElementById('game-turn-number').textContent = state.turnCount;
+            document.getElementById('banner-actor-name').textContent = actor.name;
+            document.getElementById('banner-receiver-name').textContent = receiver.name;
+
+            const labels = {
+                soft: "🌸 Doux & Sensuel",
+                spicy: "🔥 Coquin & Pimenté",
+                hot: "📳 Torride & Jouets",
+                extreme: "🔞 Grand Jeu / Sans Tabou"
+            };
+            document.getElementById('game-intensity-label').textContent = labels[state.currentIntensity];
+        }
+
+        function goToNextTurn() {
+            clearInterval(state.timer.intervalId);
+            state.timer.running = false;
+            state.isSpinning = false;
+
+            // Masquer immédiatement la carte défi
+            const card = document.getElementById('challenge-card');
+            card.classList.add('hidden');
+            card.classList.remove('animate-card-reveal');
+
+            // Passer au joueur suivant
+            state.turnCount++;
+            state.actorIndex = 1 - state.actorIndex;
+
+            // Montée en température automatique tous les 3 tours
+            if (state.mode === 'progressive') {
+                if (state.turnCount === 4 && state.currentIntensity === 'soft') {
+                    state.currentIntensity = 'spicy';
+                    showToast("🔥 Température en hausse : Coquin & Pimenté !");
+                } else if (state.turnCount === 7 && state.currentIntensity === 'spicy') {
+                    state.currentIntensity = 'hot';
+                    showToast("📳 Température en hausse : Torride & Jouets !");
+                } else if (state.turnCount === 10 && state.currentIntensity === 'hot') {
+                    state.currentIntensity = 'extreme';
+                    showToast("🔞 Niveau max : Grand Jeu / Sans Tabou !");
+                }
+            }
+
+            refreshGameHUD();
+            buildWheelSegments();
+
+            // Réafficher la roue interactive
+            const wheelStage = document.getElementById('wheel-stage');
+            wheelStage.classList.remove('hidden');
+            document.getElementById('wheel-hint').classList.remove('opacity-0');
+            resizeWheelCanvas();
+        }
+
+        function rerollCurrentTurn() {
+            clearInterval(state.timer.intervalId);
+            state.timer.running = false;
+            state.isSpinning = false;
+
+            const card = document.getElementById('challenge-card');
+            card.classList.add('hidden');
+            card.classList.remove('animate-card-reveal');
+
+            buildWheelSegments();
+            const wheelStage = document.getElementById('wheel-stage');
+            wheelStage.classList.remove('hidden');
+            document.getElementById('wheel-hint').classList.remove('opacity-0');
+            resizeWheelCanvas();
+            showToast("Roue prête pour un nouveau lancer !");
+        }
+
+        /**
+         * =========================================================================
+         * 10. GESTION DE LA MODALE IDÉES & JOUETS
+         * =========================================================================
+         */
+        let currentIdeaType = 'actions';
+
+        function renderCustomIdeasList() {
+            const list = document.getElementById('custom-ideas-list');
+            const counter = document.getElementById('custom-ideas-count');
+            const clearBtn = document.getElementById('btn-clear-all-ideas');
+
+            counter.textContent = state.customIdeas.length;
+
+            if (state.customIdeas.length === 0) {
+                list.innerHTML = `<p class="text-xs text-rosegold-300/50 italic py-4 text-center">Aucune idée personnalisée enregistrée.</p>`;
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            const typeNames = { actions: "Action", zones: "Zone", spices: "Piment" };
+            const levelIcons = { soft: "🌸", spicy: "🔥", hot: "📳", extreme: "🔞" };
+
+            list.innerHTML = state.customIdeas.map((idea, index) => `
+                <div class="flex items-center justify-between bg-velvet-950/85 border border-rosegold-400/20 rounded-xl px-3 py-2 text-xs">
+                    <div class="pr-2">
+                        <span class="text-[10px] font-bold uppercase text-rosegold-400 mr-1.5">[${typeNames[idea.type]} ${levelIcons[idea.level]}]</span>
+                        <span class="text-white">${idea.text}</span>
+                    </div>
+                    <button type="button" data-delete-idea="${index}" class="p-1.5 text-rosegold-400/70 hover:text-crimson-500 font-bold">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function setProfileButtonsUI(playerIdx, profileCode) {
+            state.players[playerIdx].profile = profileCode;
+            const group = document.getElementById(`p${playerIdx + 1}-profile-group`);
+            group.querySelectorAll('.profile-btn').forEach(btn => {
+                if (btn.dataset.profile === profileCode) {
+                    btn.classList.add('border-rosegold-400', 'bg-crimson-800/80', 'text-white', 'font-semibold');
+                    btn.classList.remove('border-rosegold-400/20', 'bg-velvet-900/60', 'text-rosegold-300/70');
+                } else {
+                    btn.classList.remove('border-rosegold-400', 'bg-crimson-800/80', 'text-white', 'font-semibold');
+                    btn.classList.add('border-rosegold-400/20', 'bg-velvet-900/60', 'text-rosegold-300/70');
+                }
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 11. INITIALISATION & ÉCOUTEURS D'ÉVÉNEMENTS
+         * =========================================================================
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+
+            // Restaurer les noms et profils sauvegardés
+            document.getElementById('input-p1-name').value = state.players[0].name !== "Joueur 1" ? state.players[0].name : "";
+            document.getElementById('input-p2-name').value = state.players[1].name !== "Joueur 2" ? state.players[1].name : "";
+            setProfileButtonsUI(0, state.players[0].profile || "F");
+            setProfileButtonsUI(1, state.players[1].profile || "H");
+
+            // Afficher le coffret jouets initial
+            renderToyBoxes();
+            renderCustomIdeasList();
+
+            // Délégation d'événements pour tous les boutons de jouets (Setup + Modale)
+            ['setup-toys-container', 'modal-toys-container'].forEach(containerId => {
+                document.getElementById(containerId).addEventListener('click', (e) => {
+                    const delTarget = e.target.closest('[data-remove-toy]');
+                    if (delTarget) {
+                        e.stopPropagation();
+                        const toyId = delTarget.dataset.removeToy;
+                        state.customToys = state.customToys.filter(t => t.id !== toyId);
+                        state.activeToyIds = state.activeToyIds.filter(id => id !== toyId);
+                        persistToys();
+                        renderToyBoxes();
+                        showToast("Accessoire supprimé.");
+                        return;
+                    }
+
+                    const toggleTarget = e.target.closest('[data-toy-toggle]');
+                    if (toggleTarget) {
+                        toggleSingleToy(toggleTarget.dataset.toyToggle);
+                    }
+                });
+            });
+
+            // Boutons Tout cocher / Tout décocher / Enregistrer (Setup + Modale)
+            document.getElementById('btn-setup-check-all').addEventListener('click', checkAllToys);
+            document.getElementById('btn-setup-uncheck-all').addEventListener('click', uncheckAllToys);
+            document.getElementById('btn-setup-save-toys').addEventListener('click', saveToysSelectionExplicit);
+
+            document.getElementById('btn-modal-check-all').addEventListener('click', checkAllToys);
+            document.getElementById('btn-modal-uncheck-all').addEventListener('click', uncheckAllToys);
+            document.getElementById('btn-modal-save-toys').addEventListener('click', saveToysSelectionExplicit);
+
+            // Ajouter un jouet personnalisé
+            document.getElementById('btn-add-custom-toy').addEventListener('click', () => {
+                const input = document.getElementById('input-custom-toy');
+                const label = input.value.trim();
+                if (!label) return;
+
+                const newToy = {
+                    id: `custom_${Date.now()}`,
+                    icon: "🎁",
+                    label: label,
+                    isCustom: true
+                };
+                state.customToys.push(newToy);
+                state.activeToyIds.push(newToy.id);
+                persistToys();
+                renderToyBoxes();
+                input.value = "";
+                showToast(`"${label}" ajouté et activé !`);
+            });
+
+            // Profils Joueurs
+            document.querySelectorAll('.profile-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setProfileButtonsUI(parseInt(btn.dataset.player, 10), btn.dataset.profile);
+                });
+            });
+
+            // Sélection d'intensité
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        b.classList.remove('border-rosegold-400', 'bg-gradient-to-br', 'from-crimson-800/75', 'to-velvet-900');
+                        b.classList.add('border-rosegold-400/20', 'bg-velvet-950/60');
+                    });
+                    btn.classList.add('border-rosegold-400', 'bg-gradient-to-br', 'from-crimson-800/75', 'to-velvet-900');
+                    btn.classList.remove('border-rosegold-400/20', 'bg-velvet-950/60');
+                    state.mode = btn.dataset.mode;
+                });
+            });
+
+            // Lancer la partie
+            document.getElementById('btn-start-game').addEventListener('click', () => {
+                state.players[0].name = document.getElementById('input-p1-name').value.trim() || "Joueur 1";
+                state.players[1].name = document.getElementById('input-p2-name').value.trim() || "Joueur 2";
+                persistPlayers();
+                persistToys();
+
+                state.turnCount = 1;
+                state.actorIndex = 0;
+                state.isSpinning = false;
+                state.currentIntensity = state.mode === 'progressive' ? 'soft' : state.mode;
+                resetDeckQueues(false);
+
+                document.getElementById('screen-setup').classList.add('hidden');
+                document.getElementById('screen-game').classList.remove('hidden');
+                document.getElementById('btn-nav-settings').classList.remove('hidden');
+                document.body.classList.add('in-game');
+
+                document.getElementById('challenge-card').classList.add('hidden');
+                document.getElementById('wheel-stage').classList.remove('hidden');
+
+                refreshGameHUD();
+                buildWheelSegments();
+                resizeWheelCanvas();
+            });
+
+            // Retour aux réglages
+            function backToSetup() {
+                clearInterval(state.timer.intervalId);
+                state.timer.running = false;
+                state.isSpinning = false;
+                document.getElementById('screen-game').classList.add('hidden');
+                document.getElementById('btn-nav-settings').classList.add('hidden');
+                document.body.classList.remove('in-game');
+                document.getElementById('screen-setup').classList.remove('hidden');
+                renderToyBoxes();
+            }
+
+            document.getElementById('btn-logo-home').addEventListener('click', backToSetup);
+            document.getElementById('btn-nav-settings').addEventListener('click', backToSetup);
+
+            // Cycle manuel de l'intensité en jeu
+            document.getElementById('btn-cycle-intensity').addEventListener('click', () => {
+                const levels = ['soft', 'spicy', 'hot', 'extreme'];
+                state.currentIntensity = levels[(levels.indexOf(state.currentIntensity) + 1) % levels.length];
+                resetDeckQueues(true);
+                refreshGameHUD();
+                buildWheelSegments();
+                showToast("Intensité mise à jour !");
+            });
+
+            // Remélanger manuellement le paquet
+            document.getElementById('btn-reshuffle-deck').addEventListener('click', () => {
+                if (state.isSpinning) return;
+                resetDeckQueues(true);
+                buildWheelSegments();
+                showToast("🃏 Paquet remélangé !");
+            });
+
+            // Passer le tour
+            document.getElementById('btn-skip-turn').addEventListener('click', () => {
+                if (state.isSpinning) return;
+                showToast("Tour passé au partenaire suivant.");
+                goToNextTurn();
+            });
+
+            // Rotation roue (clic & glissement tactile)
+            document.getElementById('btn-spin-wheel').addEventListener('click', spinWheel);
+            canvas.addEventListener('click', spinWheel);
+
+            let swipeStart = null;
+            canvas.addEventListener('touchstart', (e) => {
+                swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', (e) => {
+                if (!swipeStart) return;
+                const dx = e.changedTouches[0].clientX - swipeStart.x;
+                const dy = e.changedTouches[0].clientY - swipeStart.y;
+                swipeStart = null;
+                if (Math.hypot(dx, dy) > 14) {
+                    spinWheel();
+                }
+            }, { passive: true });
+
+            // Minuteur
+            document.getElementById('btn-timer-start-pause').addEventListener('click', toggleTimerRun);
+            document.getElementById('btn-timer-reset').addEventListener('click', () => resetTimerTo(state.timer.total));
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                btn.addEventListener('click', () => resetTimerTo(parseInt(btn.dataset.sec, 10)));
+            });
+
+            // Boutons carte défi : Défi relevé & Relancer
+            document.getElementById('btn-challenge-done').addEventListener('click', goToNextTurn);
+            document.getElementById('btn-challenge-reroll').addEventListener('click', rerollCurrentTurn);
+
+            // Son On/Off
+            document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+                state.soundEnabled = !state.soundEnabled;
+                document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+                document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+                showToast(state.soundEnabled ? "Sons activés" : "Sons coupés");
+            });
+
+            // Modale Idées & Jouets
+            const modal = document.getElementById('modal-manager');
+            document.getElementById('btn-open-modal').addEventListener('click', () => {
+                renderToyBoxes();
+                renderCustomIdeasList();
+                modal.classList.remove('hidden');
+            });
+            document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+
+            // Onglets Modale
+            const tabToysBtn = document.getElementById('tab-btn-toys');
+            const tabIdeasBtn = document.getElementById('tab-btn-ideas');
+            const panelToys = document.getElementById('tab-panel-toys');
+            const panelIdeas = document.getElementById('tab-panel-ideas');
+
+            tabToysBtn.addEventListener('click', () => {
+                tabToysBtn.classList.add('border-rosegold-400', 'text-white');
+                tabToysBtn.classList.remove('border-transparent', 'text-rosegold-300/60');
+                tabIdeasBtn.classList.remove('border-rosegold-400', 'text-white');
+                tabIdeasBtn.classList.add('border-transparent', 'text-rosegold-300/60');
+                panelToys.classList.remove('hidden');
+                panelIdeas.classList.add('hidden');
+            });
+
+            tabIdeasBtn.addEventListener('click', () => {
+                tabIdeasBtn.classList.add('border-rosegold-400', 'text-white');
+                tabIdeasBtn.classList.remove('border-transparent', 'text-rosegold-300/60');
+                tabToysBtn.classList.remove('border-rosegold-400', 'text-white');
+                tabToysBtn.classList.add('border-transparent', 'text-rosegold-300/60');
+                panelIdeas.classList.remove('hidden');
+                panelToys.classList.add('hidden');
+            });
+
+            // Ajout d'idée personnalisée
+            document.querySelectorAll('.idea-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.idea-type-btn').forEach(b => {
+                        b.classList.remove('border-rosegold-400', 'bg-crimson-800/80', 'text-white');
+                        b.classList.add('border-rosegold-400/20', 'bg-velvet-950/70', 'text-rosegold-300');
+                    });
+                    btn.classList.add('border-rosegold-400', 'bg-crimson-800/80', 'text-white');
+                    btn.classList.remove('border-rosegold-400/20', 'bg-velvet-950/70', 'text-rosegold-300');
+                    currentIdeaType = btn.dataset.ideaType;
+                });
+            });
+
+            document.getElementById('btn-add-custom-idea').addEventListener('click', () => {
+                const input = document.getElementById('input-custom-idea-text');
+                const text = input.value.trim();
+                if (!text) return;
+
+                state.customIdeas.unshift({
+                    id: Date.now(),
+                    type: currentIdeaType,
+                    text: text,
+                    level: document.getElementById('select-custom-idea-level').value,
+                    target: document.getElementById('select-custom-idea-target').value
+                });
+                persistIdeas();
+                renderCustomIdeasList();
+                input.value = "";
+                if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                    buildWheelSegments();
+                }
+                showToast("Idée enregistrée !");
+            });
+
+            document.getElementById('custom-ideas-list').addEventListener('click', (e) => {
+                const delBtn = e.target.closest('[data-delete-idea]');
+                if (!delBtn) return;
+                const idx = parseInt(delBtn.dataset.deleteIdea, 10);
+                state.customIdeas.splice(idx, 1);
+                persistIdeas();
+                renderCustomIdeasList();
+                if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                    buildWheelSegments();
+                }
+            });
+
+            document.getElementById('btn-clear-all-ideas').addEventListener('click', () => {
+                state.customIdeas = [];
+                persistIdeas();
+                renderCustomIdeasList();
+                showToast("Idées personnalisées effacées.");
+            });
+
+            window.addEventListener('resize', () => {
+                if (!document.getElementById('wheel-stage').classList.contains('hidden')) {
+                    resizeWheelCanvas();
+                }
+            });
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+    </script>
+</body>
+</html>
